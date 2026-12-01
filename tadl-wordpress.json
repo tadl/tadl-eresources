@@ -1,0 +1,5 @@
+{
+  "kind": "plugin",
+  "slug": "wp-eresources",
+  "package_paths": ["wp-eresources.php", "includes/", "assets/", "readme.txt"]
+}

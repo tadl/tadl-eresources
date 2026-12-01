@@ -1,0 +1,96 @@
+<?php
+/**
+ * Exercise the Resource post type on a disposable WordPress installation.
+ * Run: php tests/resources.php /path/to/wordpress/wp-load.php
+ *
+ * @package WP_EResources
+ */
+
+namespace TADL\EResources\Tests;
+
+if ( 'cli' !== PHP_SAPI || empty( $argv[1] ) || ! is_file( $argv[1] ) ) {
+	exit( 1 );
+}
+
+require $argv[1];
+require_once ABSPATH . 'wp-admin/includes/user.php';
+
+function check( $ok, $message ) {
+	if ( ! $ok ) {
+		throw new \RuntimeException( $message );
+	}
+}
+
+function request( $method, $path, $params = array() ) {
+	$request = new \WP_REST_Request( $method, '/wp/v2/resources' . $path );
+	foreach ( $params as $key => $value ) {
+		$request->set_param( $key, $value );
+	}
+	return rest_do_request( $request );
+}
+
+$type = get_post_type_object( 'resource' );
+check( $type && $type->public && $type->show_in_rest, 'Activate WP EResources on the test installation.' );
+foreach ( array( 'title', 'editor', 'thumbnail' ) as $feature ) {
+	check( post_type_supports( 'resource', $feature ), 'Resource must support ' . $feature );
+}
+
+$editor = wp_insert_user(
+	array(
+		'user_login' => 'eresources-test-' . wp_generate_uuid4(),
+		'user_pass'  => wp_generate_password( 32 ),
+		'role'       => 'editor',
+	)
+);
+check( ! is_wp_error( $editor ), 'Could not create the fixture editor.' );
+$id  = 0;
+$url = 'https://example.org/collections/maps?branch=central&lang=en';
+try {
+	wp_set_current_user( $editor );
+	$response = request(
+		'POST',
+		'',
+		array(
+			'title'   => 'Local History Atlas',
+			'content' => 'Historical maps from the public collection.',
+			'status'  => 'publish',
+			'meta'    => array( 'resource_url' => $url ),
+		)
+	);
+	$data     = $response->get_data();
+	$id       = isset( $data['id'] ) ? (int) $data['id'] : 0;
+	check( 201 === $response->get_status() && $id, 'An editor should be able to publish a resource.' );
+	$path = '/' . $id;
+	check( get_post_meta( $id, 'resource_url', true ) === $url, 'Store the destination including its query parameters.' );
+
+	wp_set_current_user( 0 );
+	$data = request( 'GET', $path )->get_data();
+	check( 'Local History Atlas' === $data['title']['rendered'] && $url === $data['meta']['resource_url'], 'The published entry should expose its title and destination.' );
+	check( false !== strpos( $data['content']['rendered'], 'Historical maps' ), 'Retain the resource description.' );
+	check( request( 'POST', $path, array( 'meta' => array( 'resource_url' => '' ) ) )->get_status() >= 400, 'Anonymous requests must not change the link.' );
+
+	wp_set_current_user( $editor );
+	foreach ( array( 'Not a URL', 'ftp://example.org/collections', 'https://user@example.org/maps' ) as $invalid ) {
+		$response = request( 'POST', $path, array( 'meta' => array( 'resource_url' => $invalid ) ) );
+		check( 400 === $response->get_status() && get_post_meta( $id, 'resource_url', true ) === $url, 'Reject invalid destinations while retaining the saved URL.' );
+	}
+
+	$password = wp_generate_password();
+	check( 200 === request( 'POST', $path, array( 'password' => $password ) )->get_status(), 'The resource should support password protection.' );
+	wp_set_current_user( 0 );
+	$locked = request( 'GET', $path )->get_data();
+	check( empty( $locked['meta']['resource_url'] ), 'A locked resource should withhold the destination from public REST responses.' );
+	$unlocked = request( 'GET', $path, array( 'password' => $password ) )->get_data();
+	check( $url === $unlocked['meta']['resource_url'], 'The correct password should unlock the destination.' );
+
+	wp_set_current_user( $editor );
+	$response = request( 'POST', $path, array( 'meta' => array( 'resource_url' => '' ) ) );
+	check( 200 === $response->get_status() && '' === get_post_meta( $id, 'resource_url', true ), 'Clearing the link should persist.' );
+	echo "Resource registration, editor and visitor access, REST fields, URL validation, password protection, and clearing the link passed.\n";
+} finally {
+	wp_set_current_user( 0 );
+	if ( $id ) {
+		wp_delete_post( $id, true );
+	}
+	wp_delete_user( $editor );
+}
