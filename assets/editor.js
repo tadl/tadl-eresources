@@ -19,6 +19,15 @@
 				onChange: (url) => setMeta({...meta, resource_url: url}),
 				__next40pxDefaultSize: true,
 				__nextHasNoMarginBottom: true
+			}),
+			el(wp.components.TextControl, {
+				label: __('Link text', 'wp-eresources'),
+				help: __('Leave blank to use “Open resource” on this page.', 'wp-eresources'),
+				placeholder: __('Open resource', 'wp-eresources'),
+				value: meta.resource_link_text || '',
+				onChange: (text) => setMeta({...meta, resource_link_text: text}),
+				__next40pxDefaultSize: true,
+				__nextHasNoMarginBottom: true
 			})
 		);
 	}

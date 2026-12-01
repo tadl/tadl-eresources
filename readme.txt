@@ -3,7 +3,7 @@ Tags: electronic resources, library, digital collections, custom post type
 Requires at least: 6.4
 Requires PHP: 7.4
 Tested up to: 7.1.5
-Stable tag: 0.1.0
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,9 @@ Manage databases, streaming services, and digital collections under Resources. E
 3. Open Resources > Add Resource, enter the title, description, destination URL and featured image, then publish.
 
 == Changelog ==
+
+= 0.2.0 =
+* Set optional link text for each resource in the block or classic editor. The link text is available to WP Views and REST clients.
 
 = 0.1.0 =
 * Initial release with the Resource content type, destination links and featured images.

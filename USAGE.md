@@ -6,17 +6,19 @@ Use a Resource for a database, streaming service, digital collection, or other o
 
 1. Open **Resources → Add Resource** in WordPress.
 2. Enter the resource name as the title. In the main editor, write a description that tells visitors what they will find and how they can access it. For example, mention if a library card is required or if the service is available only in the library.
-3. In the **Resource link** panel, paste the full destination into **Destination URL**. Use the public link you would give a patron, including the library’s sign-in or proxy URL when appropriate.
+3. In the **Resource link** panel, paste the full destination into **Destination URL**. Use the public link you would give a patron, including the library’s sign-in or proxy URL when appropriate. If the provider button needs its own wording, enter **Link text**, such as `Available in library only`.
 4. Choose **Set featured image** to upload a logo or select an image from the Media Library. Add appropriate alternative text in the Media Library.
-5. Preview the entry, then choose **Publish**. On the published page, **Open resource** takes visitors to the saved destination.
+5. Preview the entry, then choose **Publish**. The published page uses your link text, or **Open resource** when you leave it blank.
 
-To change a description, image, or destination, open the entry under **Resources**, edit it, and select **Update**. To remove a destination link, clear **Destination URL** and save.
+To change a description, image, destination, or link text, open the entry under **Resources**, edit it, and select **Update**. To remove a destination link, clear **Destination URL** and save.
 
 ## Show resources together
 
 In the **Resources** list, use **View Resources** to open the public archive. The active theme controls how that archive looks.
 
-With WP Views installed, choose **Views → Add New View**, set **Source** to **WordPress content**, and choose **Resources** under **Content type**. Enable **Featured images** and **Excerpts** for cards with a logo and a short description. Each title links to the library’s resource page. For a curated selection, use **Hand-picked items** and arrange the resources in the order you want visitors to see them. [WP Views user guide](https://github.com/tadl/wp-views/blob/main/USAGE.md)
+With WP Views 0.3.0 or later, choose **Views → Add New View → WordPress content → Resources** and select **Grid**. In **Fields**, add **Featured image** and **Destination URL**. On Destination URL, set **Format → Button** and **Use for link text → Item title**. Each card now shows the resource's logo and a button labeled with its name that opens the provider. To use each entry’s own **Link text**, choose **Use for link text → Resource link text**. The item title provides the caption when that resource’s link text is blank. Add **Excerpt** if you want a short description too.
+
+For a curated homepage section, choose **Hand-picked items** and arrange the resources in the order visitors should see them. [Featured Resources walkthrough](https://github.com/tadl/wp-views/blob/main/USAGE.md#build-a-featured-resources-grid-with-provider-buttons)
 
 ## Install and update
 

@@ -9,8 +9,9 @@ namespace TADL\EResources;
 
 defined( 'ABSPATH' ) || exit;
 
-const POST_TYPE = 'resource';
-const URL_META  = 'resource_url';
+const POST_TYPE      = 'resource';
+const URL_META       = 'resource_url';
+const LINK_TEXT_META = 'resource_link_text';
 
 function register_resources() {
 	static $type = null;
@@ -68,6 +69,21 @@ function register_resources() {
 			'show_in_rest'      => true,
 			'revisions_enabled' => true,
 			'sanitize_callback' => __NAMESPACE__ . '\\destination_url',
+		)
+	);
+
+	register_post_meta(
+		POST_TYPE,
+		LINK_TEXT_META,
+		array(
+			'type'              => 'string',
+			'single'            => true,
+			'default'           => '',
+			'label'             => __( 'Resource link text', 'wp-eresources' ),
+			'description'       => __( 'Optional text for the link to the resource provider.', 'wp-eresources' ),
+			'show_in_rest'      => true,
+			'revisions_enabled' => true,
+			'sanitize_callback' => 'sanitize_text_field',
 		)
 	);
 
@@ -135,7 +151,7 @@ function validate_rest_link( $prepared_post, $request ) {
 function protect_rest_link( $response, $post, $request ) {
 	if ( '' !== $post->post_password && ! get_post_type_object( POST_TYPE )->get_rest_controller()->can_access_password_content( $post, $request ) ) {
 		$data = $response->get_data();
-		unset( $data['meta'][ URL_META ] );
+		unset( $data['meta'][ URL_META ], $data['meta'][ LINK_TEXT_META ] );
 		$response->set_data( $data );
 	}
 	return $response;
@@ -172,6 +188,9 @@ function render_classic_link( $post ) {
 	?>
 	<label for="wp-eresources-url"><?php esc_html_e( 'Destination URL', 'wp-eresources' ); ?></label>
 	<input class="widefat" type="url" id="wp-eresources-url" name="wp_eresources_url" placeholder="https://" value="<?php echo esc_attr( get_post_meta( $post->ID, URL_META, true ) ); ?>">
+	<p><label for="wp-eresources-link-text"><?php esc_html_e( 'Link text', 'wp-eresources' ); ?></label>
+		<input class="widefat" type="text" id="wp-eresources-link-text" name="wp_eresources_link_text" placeholder="<?php esc_attr_e( 'Open resource', 'wp-eresources' ); ?>" value="<?php echo esc_attr( get_post_meta( $post->ID, LINK_TEXT_META, true ) ); ?>" aria-describedby="wp-eresources-link-text-help">
+		<span id="wp-eresources-link-text-help" class="description"><?php esc_html_e( 'Leave blank to use “Open resource” on this page.', 'wp-eresources' ); ?></span></p>
 	<?php
 }
 
@@ -213,6 +232,14 @@ function save_classic_link( $id ) {
 			update_post_meta( $id, URL_META, wp_slash( $url ) );
 		}
 	}
+	if ( isset( $_POST['wp_eresources_link_text'] ) && is_string( $_POST['wp_eresources_link_text'] ) ) {
+		$text = sanitize_text_field( wp_unslash( $_POST['wp_eresources_link_text'] ) );
+		if ( '' === $text ) {
+			delete_post_meta( $id, LINK_TEXT_META );
+		} else {
+			update_post_meta( $id, LINK_TEXT_META, wp_slash( $text ) );
+		}
+	}
 }
 
 function is_resource_content() {
@@ -230,7 +257,8 @@ function append_resource_link( $content ) {
 	if ( is_resource_content() ) {
 		$url = destination_url( get_post_meta( get_the_ID(), URL_META, true ) );
 		if ( '' !== $url ) {
-			$content .= '<p class="wp-eresources-link"><a href="' . esc_url( $url ) . '">' . esc_html__( 'Open resource', 'wp-eresources' ) . '</a></p>';
+			$text     = get_post_meta( get_the_ID(), LINK_TEXT_META, true );
+			$content .= '<p class="wp-eresources-link"><a href="' . esc_url( $url ) . '">' . esc_html( '' !== $text ? $text : __( 'Open resource', 'wp-eresources' ) ) . '</a></p>';
 		}
 	}
 	return $content;

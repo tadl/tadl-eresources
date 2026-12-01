@@ -29,6 +29,25 @@ function request( $method, $path, $params = array() ) {
 	return rest_do_request( $request );
 }
 
+/** Exercise the front-end content filter in the context of the resource page. */
+function resource_content( $id ) {
+	global $wp_query;
+	$previous = $wp_query;
+	$wp_query = new \WP_Query(
+		array(
+			'post_type' => 'resource',
+			'p'         => $id,
+		)
+	);
+	try {
+		$wp_query->the_post();
+		return apply_filters( 'the_content', get_the_content() );
+	} finally {
+		$wp_query = $previous;
+		wp_reset_postdata();
+	}
+}
+
 $type = get_post_type_object( 'resource' );
 check( $type && $type->public && $type->show_in_rest, 'Activate WP EResources on the test installation.' );
 foreach ( array( 'title', 'editor', 'thumbnail' ) as $feature ) {
@@ -61,11 +80,17 @@ try {
 	$id       = isset( $data['id'] ) ? (int) $data['id'] : 0;
 	check( 201 === $response->get_status() && $id, 'An editor should be able to publish a resource.' );
 	$path = '/' . $id;
+	check( false !== strpos( resource_content( $id ), '>Open resource</a>' ), 'Existing resources should keep the default link caption.' );
+	$caption  = 'Browse maps & atlases';
+	$response = request( 'POST', $path, array( 'meta' => array( 'resource_link_text' => '<b>Browse</b> maps & atlases' ) ) );
+	check( 200 === $response->get_status() && get_post_meta( $id, 'resource_link_text', true ) === $caption, 'Store optional link text as plain text.' );
+	check( false !== strpos( resource_content( $id ), '>' . esc_html( $caption ) . '</a>' ), 'Render an escaped provider link caption.' );
 	check( get_post_meta( $id, 'resource_url', true ) === $url, 'Store the destination including its query parameters.' );
 
 	wp_set_current_user( 0 );
 	$data = request( 'GET', $path )->get_data();
 	check( 'Local History Atlas' === $data['title']['rendered'] && $url === $data['meta']['resource_url'], 'The published entry should expose its title and destination.' );
+	check( $caption === $data['meta']['resource_link_text'], 'Published resource link text should be available through REST.' );
 	check( false !== strpos( $data['content']['rendered'], 'Historical maps' ), 'Retain the resource description.' );
 	check( request( 'POST', $path, array( 'meta' => array( 'resource_url' => '' ) ) )->get_status() >= 400, 'Anonymous requests must not change the link.' );
 
@@ -79,14 +104,23 @@ try {
 	check( 200 === request( 'POST', $path, array( 'password' => $password ) )->get_status(), 'The resource should support password protection.' );
 	wp_set_current_user( 0 );
 	$locked = request( 'GET', $path )->get_data();
-	check( empty( $locked['meta']['resource_url'] ), 'A locked resource should withhold the destination from public REST responses.' );
+	check( empty( $locked['meta']['resource_url'] ) && empty( $locked['meta']['resource_link_text'] ), 'A locked resource should withhold the destination and link text from public REST responses.' );
 	$unlocked = request( 'GET', $path, array( 'password' => $password ) )->get_data();
-	check( $url === $unlocked['meta']['resource_url'], 'The correct password should unlock the destination.' );
+	check( $url === $unlocked['meta']['resource_url'] && $caption === $unlocked['meta']['resource_link_text'], 'The correct password should unlock the provider link.' );
 
 	wp_set_current_user( $editor );
+	$response = request(
+		'POST',
+		$path,
+		array(
+			'password' => '',
+			'meta'     => array( 'resource_link_text' => '' ),
+		)
+	);
+	check( 200 === $response->get_status() && false !== strpos( resource_content( $id ), '>Open resource</a>' ), 'Clearing just the caption restores the default link text.' );
 	$response = request( 'POST', $path, array( 'meta' => array( 'resource_url' => '' ) ) );
 	check( 200 === $response->get_status() && '' === get_post_meta( $id, 'resource_url', true ), 'Clearing the link should persist.' );
-	echo "Resource registration, editor and visitor access, REST fields, URL validation, password protection, and clearing the link passed.\n";
+	echo "Resource registration, editor and visitor access, REST fields, URL validation, link captions, password protection, and clearing the link passed.\n";
 } finally {
 	wp_set_current_user( 0 );
 	if ( $id ) {

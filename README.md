@@ -1,6 +1,6 @@
 # WP EResources
 
-WP EResources adds **Resources** to the WordPress dashboard for managing library databases, digital collections, and other electronic resources. Each entry has a local page with a description and an **Open resource** link to the provider. [User guide](https://github.com/tadl/wp-eresources/blob/main/USAGE.md) · [Features](https://github.com/tadl/wp-eresources/blob/main/FEATURES.md)
+WP EResources adds **Resources** to the WordPress dashboard for managing library databases, digital collections, and other electronic resources. Each entry has a local page with a description and a link to the provider. Editors can set the link text or use the default **Open resource**. [User guide](https://github.com/tadl/wp-eresources/blob/main/USAGE.md) · [Features](https://github.com/tadl/wp-eresources/blob/main/FEATURES.md)
 
 ## Content model
 
@@ -9,9 +9,10 @@ WP EResources adds **Resources** to the WordPress dashboard for managing library
 | Title | Native post title on the public `resource` post type |
 | Description | Post content, editable in the WordPress editor |
 | Destination URL | Single `resource_url` string registered for this post type |
+| Link text | Optional plain-text caption stored in `resource_link_text` |
 | Image | Featured image attachment in the Media Library |
 
-The REST collection is `/wp-json/wp/v2/resources`. REST clients use `title`, `content`, `meta.resource_url`, and `featured_media`. The WordPress permalink identifies the library’s resource page. The provider’s destination lives in `meta.resource_url`.
+The REST collection is `/wp-json/wp/v2/resources`. REST clients use `title`, `content`, `meta.resource_url`, `meta.resource_link_text`, and `featured_media`. The WordPress permalink identifies the library’s resource page. The provider’s destination lives in `meta.resource_url`.
 
 ## Development
 
