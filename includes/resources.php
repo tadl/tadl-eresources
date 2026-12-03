@@ -1,6 +1,6 @@
 <?php
 /**
- * Resource content, editor fields, and public destination links.
+ * Resource content, tags, editor fields, and public destination links.
  *
  * @package WP_EResources
  */
@@ -10,6 +10,7 @@ namespace TADL\EResources;
 defined( 'ABSPATH' ) || exit;
 
 const POST_TYPE      = 'resource';
+const TAG_TAXONOMY   = 'resource_tag';
 const URL_META       = 'resource_url';
 const LINK_TEXT_META = 'resource_link_text';
 
@@ -56,6 +57,23 @@ function register_resources() {
 	if ( is_wp_error( $type ) ) {
 		return false;
 	}
+
+	$tags = register_taxonomy(
+		TAG_TAXONOMY,
+		POST_TYPE,
+		array(
+			'labels'            => array(
+				'name'          => __( 'Resource Tags', 'wp-eresources' ),
+				'singular_name' => __( 'Resource Tag', 'wp-eresources' ),
+			),
+			'public'            => true,
+			'show_admin_column' => true,
+			'show_in_rest'      => true,
+			'rest_base'         => 'resource-tags',
+			// Tag archives use the native query parameter, so upgrades need no rewrite flush.
+			'rewrite'           => false,
+		)
+	);
 
 	register_post_meta(
 		POST_TYPE,
@@ -104,7 +122,10 @@ function register_resources() {
 	add_filter( 'the_content', __NAMESPACE__ . '\\append_resource_link' );
 	register_deactivation_hook(
 		WP_ERESOURCES_FILE,
-		static function () use ( $type ) {
+		static function () use ( $type, $tags ) {
+			if ( get_taxonomy( TAG_TAXONOMY ) === $tags ) {
+				unregister_taxonomy( TAG_TAXONOMY );
+			}
 			if ( get_post_type_object( POST_TYPE ) === $type ) {
 				unregister_post_type( POST_TYPE );
 				flush_rewrite_rules( false );

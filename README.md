@@ -11,8 +11,9 @@ WP EResources adds **Resources** to the WordPress dashboard for managing library
 | Destination URL | Single `resource_url` string registered for this post type |
 | Link text | Optional plain-text caption stored in `resource_link_text` |
 | Image | Featured image attachment in the Media Library |
+| Resource Tags | Terms in the `resource_tag` taxonomy |
 
-The REST collection is `/wp-json/wp/v2/resources`. REST clients use `title`, `content`, `meta.resource_url`, `meta.resource_link_text`, and `featured_media`. The WordPress permalink identifies the library’s resource page. The provider’s destination lives in `meta.resource_url`.
+The REST collection is `/wp-json/wp/v2/resources`. REST clients use `title`, `content`, `meta.resource_url`, `meta.resource_link_text`, `featured_media`, and `resource-tags` (term IDs). The term collection is `/wp-json/wp/v2/resource-tags`. The WordPress permalink identifies the library’s resource page. The provider’s destination lives in `meta.resource_url`.
 
 ## Development
 

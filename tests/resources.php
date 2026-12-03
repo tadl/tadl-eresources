@@ -21,8 +21,8 @@ function check( $ok, $message ) {
 	}
 }
 
-function request( $method, $path, $params = array() ) {
-	$request = new \WP_REST_Request( $method, '/wp/v2/resources' . $path );
+function request( $method, $path, $params = array(), $collection = 'resources' ) {
+	$request = new \WP_REST_Request( $method, '/wp/v2/' . $collection . $path );
 	foreach ( $params as $key => $value ) {
 		$request->set_param( $key, $value );
 	}
@@ -53,6 +53,9 @@ check( $type && $type->public && $type->show_in_rest, 'Activate WP EResources on
 foreach ( array( 'title', 'editor', 'thumbnail' ) as $feature ) {
 	check( post_type_supports( 'resource', $feature ), 'Resource must support ' . $feature );
 }
+$taxonomy = get_taxonomy( 'resource_tag' );
+check( $taxonomy && $taxonomy->public && is_taxonomy_viewable( $taxonomy ) && $taxonomy->show_in_rest, 'Resource Tags must be available in the editor and to public queries.' );
+check( ! $taxonomy->hierarchical && array( 'resource' ) === $taxonomy->object_type, 'Resource Tags should be flat and belong only to Resources.' );
 
 $editor = wp_insert_user(
 	array(
@@ -62,8 +65,9 @@ $editor = wp_insert_user(
 	)
 );
 check( ! is_wp_error( $editor ), 'Could not create the fixture editor.' );
-$id  = 0;
-$url = 'https://example.org/collections/maps?branch=central&lang=en';
+$id     = 0;
+$tag_id = 0;
+$url    = 'https://example.org/collections/maps?branch=central&lang=en';
 try {
 	wp_set_current_user( $editor );
 	$response = request(
@@ -80,6 +84,13 @@ try {
 	$id       = isset( $data['id'] ) ? (int) $data['id'] : 0;
 	check( 201 === $response->get_status() && $id, 'An editor should be able to publish a resource.' );
 	$path = '/' . $id;
+	check( array() === $data['resource-tags'], 'Resources should start without any tags.' );
+	$tag_response = request( 'POST', '', array( 'name' => 'Local history ' . wp_generate_uuid4() ), 'resource-tags' );
+	$tag_id       = (int) ( $tag_response->get_data()['id'] ?? 0 );
+	check( 201 === $tag_response->get_status() && $tag_id, 'An editor should be able to create a Resource Tag.' );
+	$response = request( 'POST', $path, array( 'resource-tags' => array( $tag_id ) ) );
+	check( 200 === $response->get_status() && array( $tag_id ) === $response->get_data()['resource-tags'], 'An editor should be able to tag an existing resource.' );
+
 	check( false !== strpos( resource_content( $id ), '>Open resource</a>' ), 'Existing resources should keep the default link caption.' );
 	$caption  = 'Browse maps & atlases';
 	$response = request( 'POST', $path, array( 'meta' => array( 'resource_link_text' => '<b>Browse</b> maps & atlases' ) ) );
@@ -93,6 +104,8 @@ try {
 	check( $caption === $data['meta']['resource_link_text'], 'Published resource link text should be available through REST.' );
 	check( false !== strpos( $data['content']['rendered'], 'Historical maps' ), 'Retain the resource description.' );
 	check( request( 'POST', $path, array( 'meta' => array( 'resource_url' => '' ) ) )->get_status() >= 400, 'Anonymous requests must not change the link.' );
+	$tagged = request( 'GET', '', array( 'resource-tags' => array( $tag_id ) ) );
+	check( 200 === $tagged->get_status() && array( $id ) === wp_list_pluck( $tagged->get_data(), 'id' ), 'The public Resource collection should filter by Resource Tag.' );
 
 	wp_set_current_user( $editor );
 	foreach ( array( 'Not a URL', 'ftp://example.org/collections', 'https://user@example.org/maps' ) as $invalid ) {
@@ -120,11 +133,16 @@ try {
 	check( 200 === $response->get_status() && false !== strpos( resource_content( $id ), '>Open resource</a>' ), 'Clearing just the caption restores the default link text.' );
 	$response = request( 'POST', $path, array( 'meta' => array( 'resource_url' => '' ) ) );
 	check( 200 === $response->get_status() && '' === get_post_meta( $id, 'resource_url', true ), 'Clearing the link should persist.' );
-	echo "Resource registration, editor and visitor access, REST fields, URL validation, link captions, password protection, and clearing the link passed.\n";
+	$response = request( 'POST', $path, array( 'resource-tags' => array() ) );
+	check( 200 === $response->get_status() && array() === $response->get_data()['resource-tags'], 'An editor should be able to remove the tag.' );
+	echo "Resource registration, tags, editor and visitor access, REST fields, URL validation, link captions, password protection, and clearing the link passed.\n";
 } finally {
 	wp_set_current_user( 0 );
 	if ( $id ) {
 		wp_delete_post( $id, true );
+	}
+	if ( $tag_id ) {
+		wp_delete_term( $tag_id, 'resource_tag' );
 	}
 	wp_delete_user( $editor );
 }

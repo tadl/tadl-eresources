@@ -12,6 +12,14 @@ Use a Resource for a database, streaming service, digital collection, or other o
 
 To change a description, image, destination, or link text, open the entry under **Resources**, edit it, and select **Update**. To remove a destination link, clear **Destination URL** and save.
 
+## Tag resources for a view
+
+1. Open a resource and use **Resource Tags** in the editor sidebar to add a tag, such as **Local History**. Save the resource. Apply the same tag to each resource you want in the view. You can manage tags and find their slugs under **Resources → Resource Tags**.
+2. In a view, choose **WordPress content** as the source and **Resources** as the content type.
+3. Under **Taxonomy**, choose **Resource Tags**. In **Term slug**, select the matching suggestion or enter the slug, such as `local-history`. Save the view.
+
+The list or grid will update as you add or remove that tag on published resources.
+
 ## Show resources together
 
 In the **Resources** list, use **View Resources** to open the public archive. The active theme controls how that archive looks.
