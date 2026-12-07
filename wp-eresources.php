@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       WP EResources
  * Description:       Publish electronic resources with a description, a destination link, and an image.
- * Version:           0.3.0
+ * Version:           0.3.1
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Traverse Area District Library
@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 ( require __DIR__ . '/includes/tadl-plugin-updates.php' )( __FILE__ );
 
 define( 'WP_ERESOURCES_FILE', __FILE__ );
-define( 'WP_ERESOURCES_VERSION', '0.3.0' );
+define( 'WP_ERESOURCES_VERSION', '0.3.1' );
 
 require_once __DIR__ . '/includes/resources.php';
 

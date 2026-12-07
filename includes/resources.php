@@ -208,10 +208,11 @@ function render_classic_link( $post ) {
 	wp_nonce_field( 'wp_eresources_link_' . $post->ID, 'wp_eresources_nonce' );
 	?>
 	<label for="wp-eresources-url"><?php esc_html_e( 'Destination URL', 'wp-eresources' ); ?></label>
-	<input class="widefat" type="url" id="wp-eresources-url" name="wp_eresources_url" placeholder="https://" value="<?php echo esc_attr( get_post_meta( $post->ID, URL_META, true ) ); ?>">
+	<input class="widefat" type="url" id="wp-eresources-url" name="wp_eresources_url" placeholder="https://" value="<?php echo esc_attr( get_post_meta( $post->ID, URL_META, true ) ); ?>" aria-describedby="wp-eresources-url-help">
+	<p id="wp-eresources-url-help" class="description"><?php echo esc_html( link_error_message() ); ?></p>
 	<p><label for="wp-eresources-link-text"><?php esc_html_e( 'Link text', 'wp-eresources' ); ?></label>
-		<input class="widefat" type="text" id="wp-eresources-link-text" name="wp_eresources_link_text" placeholder="<?php esc_attr_e( 'Open resource', 'wp-eresources' ); ?>" value="<?php echo esc_attr( get_post_meta( $post->ID, LINK_TEXT_META, true ) ); ?>" aria-describedby="wp-eresources-link-text-help">
-		<span id="wp-eresources-link-text-help" class="description"><?php esc_html_e( 'Leave blank to use “Open resource” on this page.', 'wp-eresources' ); ?></span></p>
+		<input class="widefat" type="text" id="wp-eresources-link-text" name="wp_eresources_link_text" value="<?php echo esc_attr( get_post_meta( $post->ID, LINK_TEXT_META, true ) ); ?>" aria-describedby="wp-eresources-link-text-help">
+		<span id="wp-eresources-link-text-help" class="description"><?php esc_html_e( 'Describe the destination, or leave blank to use the resource title in the link.', 'wp-eresources' ); ?></span></p>
 	<?php
 }
 
@@ -229,7 +230,7 @@ function validate_classic_form() {
 	if ( '' !== $value && '' === destination_url( $value ) ) {
 		wp_die(
 			esc_html( link_error_message() ),
-			'',
+			esc_html__( 'Invalid destination URL', 'wp-eresources' ),
 			array(
 				'response'  => 400,
 				'back_link' => true,
@@ -278,8 +279,13 @@ function append_resource_link( $content ) {
 	if ( is_resource_content() ) {
 		$url = destination_url( get_post_meta( get_the_ID(), URL_META, true ) );
 		if ( '' !== $url ) {
-			$text     = get_post_meta( get_the_ID(), LINK_TEXT_META, true );
-			$content .= '<p class="wp-eresources-link"><a href="' . esc_url( $url ) . '">' . esc_html( '' !== $text ? $text : __( 'Open resource', 'wp-eresources' ) ) . '</a></p>';
+			$text = get_post_meta( get_the_ID(), LINK_TEXT_META, true );
+			if ( '' === $text ) {
+				$title = trim( wp_strip_all_tags( get_the_title() ) );
+				/* translators: %s: resource title. */
+				$text = '' !== $title ? sprintf( __( 'Open %s', 'wp-eresources' ), $title ) : __( 'Open resource', 'wp-eresources' );
+			}
+			$content .= '<p class="wp-eresources-link"><a href="' . esc_url( $url ) . '">' . esc_html( $text ) . '</a></p>';
 		}
 	}
 	return $content;

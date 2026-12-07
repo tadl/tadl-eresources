@@ -91,7 +91,7 @@ try {
 	$response = request( 'POST', $path, array( 'resource-tags' => array( $tag_id ) ) );
 	check( 200 === $response->get_status() && array( $tag_id ) === $response->get_data()['resource-tags'], 'An editor should be able to tag an existing resource.' );
 
-	check( false !== strpos( resource_content( $id ), '>Open resource</a>' ), 'Existing resources should keep the default link caption.' );
+	check( false !== strpos( resource_content( $id ), '>Open Local History Atlas</a>' ), 'The default link caption identifies the resource.' );
 	$caption  = 'Browse maps & atlases';
 	$response = request( 'POST', $path, array( 'meta' => array( 'resource_link_text' => '<b>Browse</b> maps & atlases' ) ) );
 	check( 200 === $response->get_status() && get_post_meta( $id, 'resource_link_text', true ) === $caption, 'Store optional link text as plain text.' );
@@ -130,7 +130,7 @@ try {
 			'meta'     => array( 'resource_link_text' => '' ),
 		)
 	);
-	check( 200 === $response->get_status() && false !== strpos( resource_content( $id ), '>Open resource</a>' ), 'Clearing just the caption restores the default link text.' );
+	check( 200 === $response->get_status() && false !== strpos( resource_content( $id ), '>Open Local History Atlas</a>' ), 'Clearing just the caption restores a link with the resource title.' );
 	$response = request( 'POST', $path, array( 'meta' => array( 'resource_url' => '' ) ) );
 	check( 200 === $response->get_status() && '' === get_post_meta( $id, 'resource_url', true ), 'Clearing the link should persist.' );
 	$response = request( 'POST', $path, array( 'resource-tags' => array() ) );

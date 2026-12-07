@@ -7,8 +7,8 @@ Use a Resource for a database, streaming service, digital collection, or other o
 1. Open **Resources → Add Resource** in WordPress.
 2. Enter the resource name as the title. In the main editor, write a description that tells visitors what they will find and how they can access it. For example, mention if a library card is required or if the service is available only in the library.
 3. In the **Resource link** panel, paste the full destination into **Destination URL**. Use the public link you would give a patron, including the library’s sign-in or proxy URL when appropriate. If the provider button needs its own wording, enter **Link text**, such as `Available in library only`.
-4. Choose **Set featured image** to upload a logo or select an image from the Media Library. Add appropriate alternative text in the Media Library.
-5. Preview the entry, then choose **Publish**. The published page uses your link text, or **Open resource** when you leave it blank.
+4. Choose **Set featured image** to upload a logo or select an image from the Media Library. Describe information the image adds in its alternative text. Leave the alternative text empty for decoration or a logo that repeats the resource title.
+5. Preview the entry, then choose **Publish**. Use link text that identifies the destination when read by itself. If you leave it blank, the link includes the resource title, for example **Open Local History Atlas**.
 
 To change a description, image, destination, or link text, open the entry under **Resources**, edit it, and select **Update**. To remove a destination link, clear **Destination URL** and save.
 

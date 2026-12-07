@@ -12,7 +12,7 @@
 		return el(Panel, {name: 'resource-link', title: __('Resource link', 'wp-eresources')},
 			el(wp.components.TextControl, {
 				label: __('Destination URL', 'wp-eresources'),
-				help: __('Enter the public web address where visitors can open this resource.', 'wp-eresources'),
+				help: __('Enter an absolute http:// or https:// destination URL without a username or password, or leave the field blank.', 'wp-eresources'),
 				type: 'url',
 				placeholder: 'https://',
 				value: meta.resource_url || '',
@@ -22,8 +22,7 @@
 			}),
 			el(wp.components.TextControl, {
 				label: __('Link text', 'wp-eresources'),
-				help: __('Leave blank to use “Open resource” on this page.', 'wp-eresources'),
-				placeholder: __('Open resource', 'wp-eresources'),
+				help: __('Describe the destination, or leave blank to use the resource title in the link.', 'wp-eresources'),
 				value: meta.resource_link_text || '',
 				onChange: (text) => setMeta({...meta, resource_link_text: text}),
 				__next40pxDefaultSize: true,
