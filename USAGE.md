@@ -30,6 +30,8 @@ For a curated homepage section, choose **Hand-picked items** and arrange the res
 
 ## Install and update
 
+Install and activate [WP Site Versions](https://wordpress.tools.tadl.org/plugins/wp-site-versions) before installing or updating WP EResources. WP EResources requires WordPress 6.5 or later.
+
 Download the published WP EResources ZIP from the catalog. In WordPress, open **Plugins → Add New Plugin → Upload Plugin**, select the ZIP, then choose **Install Now** and **Activate Plugin**.
 
 To check for a new version, use **Dashboard → Updates → Check again**. To enable automatic updates, open **Plugins → Installed Plugins** and select **Enable auto-updates** beside WP EResources.
