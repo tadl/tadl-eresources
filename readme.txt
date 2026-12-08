@@ -2,8 +2,8 @@
 Tags: electronic resources, library, digital collections, custom post type
 Requires at least: 6.5
 Requires PHP: 7.4
-Tested up to: 7.1.5
-Stable tag: 0.3.2
+Tested up to: 7.2
+Stable tag: 0.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,6 +22,9 @@ Install and activate [WP Site Versions](https://wordpress.tools.tadl.org/plugins
 3. Open Resources > Add Resource, enter the title, description, destination URL and featured image, then publish.
 
 == Changelog ==
+
+= 0.3.3 =
+* Confirm compatibility with WordPress 7.2.
 
 = 0.3.2 =
 * Require WP Site Versions and WordPress 6.5 or later for native plugin dependency controls.

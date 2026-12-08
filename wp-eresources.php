@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       WP EResources
  * Description:       Publish electronic resources with a description, a destination link, and an image.
- * Version:           0.3.2
+ * Version:           0.3.3
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  wp-site-versions
@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
 ( require __DIR__ . '/includes/tadl-plugin-updates.php' )( __FILE__ );
 
 define( 'WP_ERESOURCES_FILE', __FILE__ );
-define( 'WP_ERESOURCES_VERSION', '0.3.2' );
+define( 'WP_ERESOURCES_VERSION', '0.3.3' );
 
 require_once __DIR__ . '/includes/resources.php';
 
