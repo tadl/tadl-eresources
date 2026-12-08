@@ -137,7 +137,7 @@ function register_resources() {
 
 function type_conflict_notice() {
 	if ( current_user_can( 'activate_plugins' ) ) {
-		echo '<div class="notice notice-error"><p>' . esc_html__( 'WP EResources could not register Resources. Another plugin or theme already uses the resource post type.', 'wp-eresources' ) . '</p></div>';
+		echo '<div class="notice notice-error"><p>' . esc_html__( 'TADL EResources could not register Resources. Another plugin or theme already uses the resource post type.', 'wp-eresources' ) . '</p></div>';
 	}
 }
 

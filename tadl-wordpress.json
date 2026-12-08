@@ -1,5 +1,5 @@
 {
   "kind": "plugin",
-  "slug": "wp-eresources",
-  "package_paths": ["wp-eresources.php", "includes/", "assets/", "readme.txt"]
+  "slug": "tadl-eresources",
+  "package_paths": ["tadl-eresources.php", "includes/", "assets/", "readme.txt"]
 }

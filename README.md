@@ -1,6 +1,6 @@
-# WP EResources
+# TADL EResources
 
-WP EResources adds **Resources** to the WordPress dashboard for managing library databases, digital collections, and other electronic resources. Each entry has a local page with a description and a link to the provider. Editors can set descriptive link text or let the plugin use the resource title. [User guide](https://github.com/tadl/wp-eresources/blob/main/USAGE.md) · [Features](https://github.com/tadl/wp-eresources/blob/main/FEATURES.md)
+TADL EResources adds **Resources** to the WordPress dashboard for managing library databases, digital collections, and other electronic resources. Each entry has a local page with a description and a link to the provider. Editors can set descriptive link text or let the plugin use the resource title. [User guide](https://github.com/tadl/tadl-eresources/blob/main/USAGE.md) · [Features](https://github.com/tadl/tadl-eresources/blob/main/FEATURES.md)
 
 ## Content model
 

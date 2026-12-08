@@ -49,7 +49,7 @@ function resource_content( $id ) {
 }
 
 $type = get_post_type_object( 'resource' );
-check( $type && $type->public && $type->show_in_rest, 'Activate WP EResources on the test installation.' );
+check( $type && $type->public && $type->show_in_rest, 'Activate TADL EResources on the test installation.' );
 foreach ( array( 'title', 'editor', 'thumbnail' ) as $feature ) {
 	check( post_type_supports( 'resource', $feature ), 'Resource must support ' . $feature );
 }

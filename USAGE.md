@@ -1,4 +1,4 @@
-# WP EResources user guide
+# TADL EResources user guide
 
 Use a Resource for a database, streaming service, digital collection, or other online resource. Each entry has its own page on your library’s site and a link to the provider.
 
@@ -24,14 +24,14 @@ The list or grid will update as you add or remove that tag on published resource
 
 In the **Resources** list, use **View Resources** to open the public archive. The active theme controls how that archive looks.
 
-With WP Views 0.3.0 or later, choose **Views → Add New View → WordPress content → Resources** and select **Grid**. In **Fields**, add **Featured image** and **Destination URL**. On Destination URL, set **Format → Button** and **Use for link text → Item title**. Each card now shows the resource's logo and a button labeled with its name that opens the provider. To use each entry’s own **Link text**, choose **Use for link text → Resource link text**. The item title provides the caption when that resource’s link text is blank. Add **Excerpt** if you want a short description too.
+With TADL Views 0.3.0 or later, choose **Views → Add New View → WordPress content → Resources** and select **Grid**. In **Fields**, add **Featured image** and **Destination URL**. On Destination URL, set **Format → Button** and **Use for link text → Item title**. Each card now shows the resource's logo and a button labeled with its name that opens the provider. To use each entry’s own **Link text**, choose **Use for link text → Resource link text**. The item title provides the caption when that resource’s link text is blank. Add **Excerpt** if you want a short description too.
 
-For a curated homepage section, choose **Hand-picked items** and arrange the resources in the order visitors should see them. [Featured Resources walkthrough](https://github.com/tadl/wp-views/blob/main/USAGE.md#build-a-featured-resources-grid-with-provider-buttons)
+For a curated homepage section, choose **Hand-picked items** and arrange the resources in the order visitors should see them. [Featured Resources walkthrough](https://github.com/tadl/tadl-views/blob/main/USAGE.md#build-a-featured-resources-grid-with-provider-buttons)
 
 ## Install and update
 
-Install and activate [WP Site Versions](https://wordpress.tools.tadl.org/plugins/wp-site-versions) before installing or updating WP EResources. WP EResources requires WordPress 6.5 or later.
+Install and activate [TADL Site Versions](https://wordpress.tools.tadl.org/plugins/tadl-site-versions) before installing or updating TADL EResources. TADL EResources requires WordPress 6.5 or later.
 
-Download the published WP EResources ZIP from the catalog. In WordPress, open **Plugins → Add New Plugin → Upload Plugin**, select the ZIP, then choose **Install Now** and **Activate Plugin**.
+Download the published TADL EResources ZIP from the catalog. In WordPress, open **Plugins → Add New Plugin → Upload Plugin**, select the ZIP, then choose **Install Now** and **Activate Plugin**.
 
-To check for a new version, use **Dashboard → Updates → Check again**. To enable automatic updates, open **Plugins → Installed Plugins** and select **Enable auto-updates** beside WP EResources.
+To check for a new version, use **Dashboard → Updates → Check again**. To enable automatic updates, open **Plugins → Installed Plugins** and select **Enable auto-updates** beside TADL EResources.
