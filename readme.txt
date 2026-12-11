@@ -25,6 +25,7 @@ Install and activate [TADL Site Versions](https://wordpress.tools.tadl.org/plugi
 
 = 0.3.5 =
 * Warn administrators and skip registration when another plugin or theme already owns the Resources post type or Resource Tags taxonomy.
+* Share catalog update checks and verify downloaded ZIPs against the published SHA-256 checksum.
 
 = 0.3.4 =
 * Rename the plugin to TADL EResources and package it as `tadl-eresources`.
