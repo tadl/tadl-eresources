@@ -56,6 +56,7 @@ foreach ( array( 'title', 'editor', 'thumbnail' ) as $feature ) {
 $taxonomy = get_taxonomy( 'resource_tag' );
 check( $taxonomy && $taxonomy->public && is_taxonomy_viewable( $taxonomy ) && $taxonomy->show_in_rest, 'Resource Tags must be available in the editor and to public queries.' );
 check( ! $taxonomy->hierarchical && array( 'resource' ) === $taxonomy->object_type, 'Resource Tags should be flat and belong only to Resources.' );
+check( \TADL\EResources\register_resources() && $type === get_post_type_object( 'resource' ) && $taxonomy === get_taxonomy( 'resource_tag' ), 'Repeated registration must preserve both owned objects.' );
 
 $editor = wp_insert_user(
 	array(
@@ -146,3 +147,13 @@ try {
 	}
 	wp_delete_user( $editor );
 }
+
+// Exercise a second plugin registering the taxonomy first. Registry changes last only this request.
+unregister_taxonomy( 'resource_tag' );
+unregister_post_type( 'resource' );
+$owner = register_taxonomy( 'resource_tag', 'post', array( 'public' => false, 'rewrite' => false ) );
+check( ! is_wp_error( $owner ), 'Could not simulate the existing taxonomy.' );
+check( ! \TADL\EResources\register_resources(), 'A taxonomy collision must stop registration.' );
+check( ! post_type_exists( 'resource' ) && $owner === get_taxonomy( 'resource_tag' ), 'Leave the other owner intact without creating the post type.' );
+check( false !== has_action( 'admin_notices', 'TADL\\EResources\\type_conflict_notice' ), 'Warn administrators when registration is skipped.' );
+echo "Repeated registration and taxonomy collision checks passed.\n";

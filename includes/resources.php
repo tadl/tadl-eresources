@@ -15,13 +15,15 @@ const URL_META       = 'resource_url';
 const LINK_TEXT_META = 'resource_link_text';
 
 function register_resources() {
-	static $type = null;
+	static $type = null, $tags = null;
 	$existing    = get_post_type_object( POST_TYPE );
-	if ( $existing ) {
-		if ( $type !== $existing ) {
-			add_action( 'admin_notices', __NAMESPACE__ . '\\type_conflict_notice' );
+	$taxonomy    = get_taxonomy( TAG_TAXONOMY );
+	if ( $existing || $taxonomy ) {
+		if ( $existing && $taxonomy && $type === $existing && $tags === $taxonomy ) {
+			return true;
 		}
-		return $type === $existing;
+		add_action( 'admin_notices', __NAMESPACE__ . '\\type_conflict_notice' );
+		return false;
 	}
 
 	$type = register_post_type(
@@ -137,7 +139,7 @@ function register_resources() {
 
 function type_conflict_notice() {
 	if ( current_user_can( 'activate_plugins' ) ) {
-		echo '<div class="notice notice-error"><p>' . esc_html__( 'TADL EResources could not register Resources. Another plugin or theme already uses the resource post type.', 'wp-eresources' ) . '</p></div>';
+		echo '<div class="notice notice-error"><p>' . esc_html__( 'TADL EResources could not register Resources. Check other plugins and themes for a conflict with the resource post type or resource_tag taxonomy.', 'wp-eresources' ) . '</p></div>';
 	}
 }
 

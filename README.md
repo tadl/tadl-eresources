@@ -4,6 +4,8 @@ TADL EResources adds **Resources** to the WordPress dashboard for managing libra
 
 ## Content model
 
+EResources needs both the `resource` post type and `resource_tag` taxonomy. If either is already in use at registration time, WordPress displays a conflict notice to administrators. Resolve the naming conflict before using EResources.
+
 | Resource field | WordPress storage |
 | --- | --- |
 | Title | Native post title on the public `resource` post type |

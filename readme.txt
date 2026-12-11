@@ -3,7 +3,7 @@ Tags: electronic resources, library, digital collections, custom post type
 Requires at least: 6.5
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 0.3.4
+Stable tag: 0.3.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,6 +22,9 @@ Install and activate [TADL Site Versions](https://wordpress.tools.tadl.org/plugi
 3. Open Resources > Add Resource, enter the title, description, destination URL and featured image, then publish.
 
 == Changelog ==
+
+= 0.3.5 =
+* Warn administrators and skip registration when another plugin or theme already owns the Resources post type or Resource Tags taxonomy.
 
 = 0.3.4 =
 * Rename the plugin to TADL EResources and package it as `tadl-eresources`.
